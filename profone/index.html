@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#02030a">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="写给 2027 的一封星空情书：雪花成诗，流星作证，我会一直陪着你。">
+  <title>给特别的你 · 2027</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       1. 初始弹窗
+       只有“同意”“不同意”两个按钮，没有关闭 / 最小化。
+       第一次点“不同意”会弹出质问文案；第二次点“不同意”按钮消失。
+       ============================================================ -->
+  <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" aria-describedby="gateText">
+    <div class="gate__aurora gate__aurora--one" aria-hidden="true"></div>
+    <div class="gate__aurora gate__aurora--two" aria-hidden="true"></div>
+
+    <section class="gate__card">
+      <div class="gate__badge" aria-hidden="true">2027</div>
+      <p class="gate__eyebrow" id="gateEyebrow">A LITTLE QUESTION FOR YOU</p>
+      <h1 class="gate__title" id="gateTitle">新年的第一份心意，<br>想先问问你</h1>
+      <p class="gate__text" id="gateText">可以听听，我为你准备的心里话吗？</p>
+
+      <div class="gate__actions" id="gateActions">
+        <button class="btn btn--agree" id="btnAgree" type="button">同意</button>
+        <button class="btn btn--decline" id="btnDecline" type="button">不同意</button>
+      </div>
+
+      <p class="gate__footnote" aria-hidden="true">A PAGE WRITTEN JUST FOR YOU</p>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       2. 全屏星空舞台：黑色星空 / 满屏下坠流星雨 / 白光爱心
+       ============================================================ -->
+  <main id="stage" class="stage" aria-hidden="true">
+    <!-- 所有星星、流星、白色雪花粒子都画在这块全屏画布上 -->
+    <canvas id="skyCanvas" aria-hidden="true"></canvas>
+
+    <!-- 七句诗：先由画布上的白色雪花粒子逐句聚合、跳动，
+         随后定格在这一层发光的“雪字”上，最终七句会同时留在空中 -->
+    <div class="poem" aria-hidden="true">
+      <p class="poem-line">旧年落幕</p>
+      <p class="poem-line">钟声敲响</p>
+      <p class="poem-line">在奔赴2027的零点</p>
+      <p class="poem-line">愿岁岁有你在身旁</p>
+      <p class="poem-line">新的一年</p>
+      <p class="poem-line">我的第一心动</p>
+      <p class="poem-line">依旧是你</p>
+    </div>
+
+    <!-- 中央会一直跳动的爱心；最终告白放在 .heart-pulse 里面，跟着心一起呼吸 -->
+    <div id="heartWrap" class="heart-wrap">
+      <div class="heart-glow" aria-hidden="true"></div>
+      <div class="heart-pulse">
+        <svg class="heart-svg" viewBox="0 0 100 92" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="heartGradient" cx="36%" cy="27%" r="82%">
+              <stop offset="0%" stop-color="#ffe0eb"/>
+              <stop offset="22%" stop-color="#ff96b8"/>
+              <stop offset="56%" stop-color="#f44375"/>
+              <stop offset="100%" stop-color="#9e0c46"/>
+            </radialGradient>
+            <linearGradient id="heartRim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff4fa" stop-opacity="0.9"/>
+              <stop offset="0.45" stop-color="#ffc2d6" stop-opacity="0.25"/>
+              <stop offset="1" stop-color="#ff8fb2" stop-opacity="0.7"/>
+            </linearGradient>
+            <clipPath id="heartClip">
+              <path d="M50 85.5 C46.5 82.2 7.2 56.8 7.2 31.3 C7.2 16.8 18.2 7 32 7 C41.2 7 47 12.5 50 20.5 C53 12.5 58.8 7 68 7 C81.8 7 92.8 16.8 92.8 31.3 C92.8 56.8 53.5 82.2 50 85.5 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M50 85.5 C46.5 82.2 7.2 56.8 7.2 31.3 C7.2 16.8 18.2 7 32 7 C41.2 7 47 12.5 50 20.5 C53 12.5 58.8 7 68 7 C81.8 7 92.8 16.8 92.8 31.3 C92.8 56.8 53.5 82.2 50 85.5 Z"
+                fill="url(#heartGradient)" stroke="url(#heartRim)" stroke-width="1.1"/>
+          <!-- 左上角的一点高光，让爱心像水晶一样有温度 -->
+          <g clip-path="url(#heartClip)">
+            <ellipse cx="30" cy="25" rx="15" ry="7.5" fill="#ffffff" opacity="0.22" transform="rotate(-27 30 25)"/>
+            <ellipse cx="75" cy="22" rx="7" ry="4" fill="#ffffff" opacity="0.12" transform="rotate(25 75 22)"/>
+          </g>
+        </svg>
+
+        <!-- 爱心中央的告白：动画结尾才出现，并一直留在心里 -->
+        <p class="final-message" id="finalMessage">我会一直陪着你</p>
+      </div>
+    </div>
+
+    <!-- 动画结束后出现，提示可以点击屏幕进入下一幕 -->
+    <p class="hint" id="hint">轻触屏幕，收下我的心意 <span aria-hidden="true">♡</span></p>
+
+    <!-- ============================================================
+         3. 视频层：点击循环画面后播放 profone 目录下的 two.mp4
+         可替换文件名：在 ../script.js 顶部 VIDEO_FILE 中修改（默认 ./two.mp4）
+         ============================================================ -->
+    <div class="video-layer" id="videoLayer" aria-hidden="true">
+      <video class="romance-video" id="romanceVideo" playsinline controls preload="metadata">
+        你的浏览器不支持播放这段视频，请更换 Chrome / Edge 等现代浏览器。
+      </video>
+    </div>
+
+    <!-- 素材缺失 / 播放失败时的友好提示 -->
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+    <!-- 给读屏软件同步动画进度，不占画面 -->
+    <p class="sr-only" id="srStatus" aria-live="polite"></p>
+  </main>
+
+  <!-- ============================================================
+       4. 背景音乐：profone 目录下的 bgm.mp3（循环播放）
+       可替换文件名：在 ./script.js 顶部 BGM_FILE 中修改（默认 ./bgm.mp3）
+       代码里留有清晰中文注释；如果文件缺失，动画会继续播放，不会卡住。
+       ============================================================ -->
+  <audio id="bgm" loop preload="auto"></audio>
+
+  <noscript>
+    <p style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;max-width:80vw;text-align:center;color:#ffe4ee;">
+      这封星空来信需要 JavaScript 才能打开，请在浏览器中允许脚本后刷新。
+    </p>
+  </noscript>
+
+  <script src="./script.js" defer></script>
+</body>
+</html>
